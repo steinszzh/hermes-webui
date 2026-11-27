@@ -2947,7 +2947,7 @@ let _cmdSelectedIdx=-1;
 function showCmdDropdown(matches){
   const dd=$('cmdDropdown');
   if(!dd)return;
-  dd.innerHTML='';
+  dd.replaceChildren();
   _cmdSelectedIdx=matches.length?0:-1;
   for(let i=0;i<matches.length;i++){
     const c=matches[i];

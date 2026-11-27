@@ -130,7 +130,7 @@ function _onboardingStepMeta(key){
 function _renderOnboardingSteps(){
   const wrap=$('onboardingSteps');
   if(!wrap)return;
-  wrap.innerHTML='';
+  wrap.replaceChildren();
   ONBOARDING.steps.forEach((key,idx)=>{
     const meta=_onboardingStepMeta(key);
     const item=document.createElement('div');

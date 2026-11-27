@@ -4040,7 +4040,7 @@ function _showHandoffHint(sid, rounds) {
   if (!container) return;
 
   // Clear any existing content.
-  container.innerHTML = '';
+  container.replaceChildren();
   container.style.display = '';
   container.classList.add('is-visible');
   container.dataset.sessionId = String(sid);
@@ -4081,7 +4081,7 @@ function _showHandoffHint(sid, rounds) {
 function _hideHandoffHint() {
   const container = $('handoffHintContainer');
   if (container) {
-    container.innerHTML = '';
+    container.replaceChildren();
     container.style.display = 'none';
     container.classList.remove('is-visible');
     delete container.dataset.sessionId;
@@ -6331,7 +6331,7 @@ function _updateBatchActionBar(){
 }
 function _renderBatchActionBar(){
   const bar=$('batchActionBar');if(!bar)return;
-  bar.innerHTML='';bar.style.display=_selectedSessions.size>0?'flex':'none';
+  bar.replaceChildren();bar.style.display=_selectedSessions.size>0?'flex':'none';
   const countBadge=document.createElement('span');countBadge.className='batch-count';
   countBadge.textContent=t('session_selected_count',_selectedSessions.size);bar.appendChild(countBadge);
   // Archive
@@ -6404,7 +6404,7 @@ async function _deleteSelectedSessionsBatch(){
     if(remaining.sessions&&remaining.sessions.length){await loadSession(remaining.sessions[0].session_id);}
     else{
       _settleEmptyComposerModelAfterFinalSessionDelete(modelPickRevisionAtDelete);
-      $('msgInner').innerHTML='';$('emptyState').style.display='';
+      $('msgInner').replaceChildren();$('emptyState').style.display='';
     }
   }
   if(failures.length){
@@ -7588,7 +7588,7 @@ function showSessionListSkeleton(targetProfile){
       }
     }
   }
-  list.innerHTML = '';
+  list.replaceChildren();
   list.appendChild(wrap);
   list.scrollTop = 0;
   _sessionListSkeletonActive = true;
@@ -10944,7 +10944,7 @@ function renderSessionListFromCache(){
   const committedSwipeReflowDelay=Math.max(0,committedSwipeDuration-SESSION_SWIPE_REFLOW_LEAD_MS);
   const listScrollTopBeforeRender=list.scrollTop||0;
   const focusedSessionOpenControlId=_captureSessionOpenControlFocus(list);
-  list.innerHTML='';
+  list.replaceChildren();
   // #4671: belt-and-suspenders. The authoritative skeleton-clear happens in
   // _applySessionListPayload (once fresh data is in hand) BEFORE this function is
   // reached, and the guard at the top of renderSessionListFromCache bails while the
@@ -12728,10 +12728,10 @@ async function deleteSession(sid, beforeDelete=null){
       _settleEmptyComposerModelAfterFinalSessionDelete(modelPickRevisionAtDelete);
       const _tt=$('topbarTitle');if(_tt)_tt.textContent=assistantDisplayName();
       const _tm=$('topbarMeta');if(_tm)_tm.textContent='Start a new conversation';
-      $('msgInner').innerHTML='';
+      $('msgInner').replaceChildren();
       $('emptyState').style.display='';
       if(typeof a11yTreeReset==='function') a11yTreeReset($('fileTree'), {focusTo: $('workspaceFilesTab')});
-      $('fileTree').innerHTML='';
+      $('fileTree').replaceChildren();
       if(typeof S!=='undefined') S.session=null;
       if(typeof syncAppTitlebar==='function') syncAppTitlebar();
     }
@@ -13927,7 +13927,7 @@ function _makeBindingsCombo(o){
     // list hides already-bound workspaces, and that bound list changes after
     // the fetch resolves (a row removed, a path typed in), so filtering once
     // at fetch time would leave stale rows selectable.
-    menu.innerHTML='';
+    menu.replaceChildren();
     let items=state.options;
     if(typeof state.filterOptions==='function'){
       try{ const filtered=state.filterOptions(state.options); if(Array.isArray(filtered)) items=filtered; }catch(_){}
@@ -14295,7 +14295,7 @@ function _showProjectBindingsDialog(proj){
     _renderWsList();
   }
   function _renderWsList(){
-    wsListEl.innerHTML='';
+    wsListEl.replaceChildren();
     if(!wsList.length){
       const empty=document.createElement('div');
       empty.className='project-bindings-combo-empty';

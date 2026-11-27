@@ -2011,7 +2011,7 @@ window._hermesNotifySessionOpen=function(sid, data, opts){
 window.renderTranscript=function(container, messages, opts){
   if(!container||!Array.isArray(messages)) return container;
   opts=opts||{};
-  container.innerHTML='';
+  container.replaceChildren();
   var md=window.renderMd||null;
   for(var i=0;i<messages.length;i++){
     var msg=messages[i];
@@ -2844,7 +2844,7 @@ function clearPreview(opts={}){
   const pi=$('previewImg');if(pi){pi.onerror=null;pi.src='';}
   const pdf=$('previewPdfFrame');if(pdf)pdf.src='';
   const html=$('previewHtmlIframe');if(html)html.src='';
-  const pm=$('previewMd');if(pm)pm.innerHTML='';
+  const pm=$('previewMd');if(pm)pm.replaceChildren();
   const pc=$('previewCode');if(pc)pc.textContent='';
   const pp=$('previewPathText');if(pp)pp.textContent='';
   const ft=$('fileTree');if(ft)ft.style.display='';
@@ -3697,7 +3697,7 @@ function _syncFontSizePicker(active){
 function _buildSkinPicker(activeSkin){
   const grid=$('skinPickerGrid');
   if(!grid) return;
-  grid.innerHTML='';
+  grid.replaceChildren();
   for(const skin of _SKINS){
     const key=(skin.value||skin.name).toLowerCase();
     const btn=document.createElement('button');

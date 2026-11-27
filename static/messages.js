@@ -954,7 +954,7 @@ async function toggleSavedPromptsPopup(){
   popup.style.display='flex';
   if(btn)btn.setAttribute('aria-expanded','true');
   const prompts=await _loadSavedPrompts();
-  popup.innerHTML='';
+  popup.replaceChildren();
   if(!prompts.length){
     const empty=document.createElement('div');
     empty.className='saved-prompts-empty';
@@ -1059,7 +1059,7 @@ function _selectedContextPreview(text){
 function _renderSelectionChips(){
   const wrap=document.getElementById('composerSelectionChips');
   if(!wrap)return;
-  wrap.innerHTML='';
+  wrap.replaceChildren();
   wrap.hidden=!_pendingSelections.length;
   _pendingSelections.forEach(s=>{
     const card=document.createElement('article');
@@ -1143,7 +1143,7 @@ function _editSelectionChipName(id,chip){
   const commit=()=>{ if(done)return; done=true; s.name=(inp.value.trim()||s.name).slice(0,120); _renderSelectionChips(); restoreFocus(); };
   const cancel=()=>{ if(done)return; done=true; _renderSelectionChips(); restoreFocus(); };
   inp.addEventListener('blur',commit);
-  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault();commit();} if(e.key==='Escape'){cancel();} });
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){if(window._isImeEnter&&window._isImeEnter(e))return;e.preventDefault();commit();} if(e.key==='Escape'){cancel();} });
 }
 
 function _composerTextWithPendingSelections(){
@@ -2333,7 +2333,7 @@ async function send(){
       if(typeof clearOptimisticSessionStreaming==='function') clearOptimisticSessionStreaming(activeSid);
       if(typeof renderMessages==='function') renderMessages();
       if($('emptyState')) $('emptyState').style.display='';
-      if($('msgInner')) $('msgInner').innerHTML='';
+      if($('msgInner')) $('msgInner').replaceChildren();
       if(typeof renderSessionList==='function') void renderSessionList();
       return;
     }
@@ -5208,7 +5208,7 @@ function attachLiveStream(activeSid, streamId, uploaded=[], options={}){
       _smdParser=null;
       _smdWrittenLen=0;
       _smdWrittenText='';
-      if(assistantBody) assistantBody.innerHTML='';
+      if(assistantBody) assistantBody.replaceChildren();
       _smdNewParser(assistantBody,fade);
       if(!_smdParser) return;
     }
@@ -5986,7 +5986,7 @@ function attachLiveStream(activeSid, streamId, uploaded=[], options={}){
     assistantBody.classList.add('stream-fade-active');
     if(!_shouldUseTransparentStreamFade()){
       if(!_smdParser&&window.smd){
-        if(_smdReconnect){assistantBody.innerHTML='';_smdReconnect=false;}
+        if(_smdReconnect){assistantBody.replaceChildren();_smdReconnect=false;}
         _smdNewParser(assistantBody,true);
       }
       if(_smdParser){
@@ -6089,7 +6089,7 @@ function attachLiveStream(activeSid, streamId, uploaded=[], options={}){
       // '' but does NOT clear the element, so a following _smdWrite(displayText)
       // would append the full accumulated segment ON TOP of the existing
       // fallback render and duplicate the live text.
-      assistantBody.innerHTML='';
+      assistantBody.replaceChildren();
       _smdNewParser(assistantBody, false);
       if(_smdParser) _smdWrite(displayText);
     } else if(renderMd){
@@ -6447,7 +6447,7 @@ function attachLiveStream(activeSid, streamId, uploaded=[], options={}){
           if(!_smdParser&&window.smd){
             // On reconnect: prior content in assistantBody came from a different smd parser run.
             // Clear it and start fresh — renderMessages() on done will restore the full content.
-            if(_smdReconnect){assistantBody.innerHTML='';_smdReconnect=false;}
+            if(_smdReconnect){assistantBody.replaceChildren();_smdReconnect=false;}
             _smdNewParser(assistantBody);
           }
         if(_smdParser){
@@ -10407,7 +10407,7 @@ function hideClarifyCard(force=false, reason="dismissed") {
   _syncClarifyTranscriptSpace(null);
   if (typeof unlockComposerForClarify === "function") unlockComposerForClarify();
   $("clarifyQuestion").textContent = "";
-  $("clarifyChoices").innerHTML = "";
+  $("clarifyChoices").replaceChildren();
   $("clarifyInput").value = "";
   $("clarifyInput").disabled = false;
   $("clarifyInput").onkeydown = null;
@@ -10469,7 +10469,7 @@ function showClarifyCard(pending) {
   }
   if (questionEl) questionEl.textContent = question;
   if (choicesEl) {
-    choicesEl.innerHTML = '';
+    choicesEl.replaceChildren();
     choicesEl.style.display = choices.length ? '' : 'none';
     if (choices.length) {
       choices.forEach((choice, idx) => {

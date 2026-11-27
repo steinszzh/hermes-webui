@@ -281,7 +281,7 @@ function _shareRenderMessages(messages){
     wrap.innerHTML='<div class="share-empty">This shared conversation has no visible messages.</div>';
     return;
   }
-  wrap.innerHTML='';
+  wrap.replaceChildren();
   messages.forEach(msg=>{
     const row=document.createElement('article');
     row.className='share-message';

@@ -155,7 +155,7 @@ function syncAppTitlebar() {
       };
 
       inp.onkeydown = e2 => {
-        if (e2.key === 'Enter') { e2.preventDefault(); e2.stopPropagation(); finish(true); }
+        if (e2.key === 'Enter') { if(window._isImeEnter&&window._isImeEnter(e2))return; e2.preventDefault(); e2.stopPropagation(); finish(true); }
         if (e2.key === 'Escape') { e2.preventDefault(); e2.stopPropagation(); finish(false); }
       };
       inp.onblur = () => finish(false);
@@ -276,7 +276,7 @@ function _beginSettingsPanelSession() {
   const _searchResults = $('settingsSearchResults');
   if (_searchResults) {
     _searchResults.style.display = 'none';
-    _searchResults.innerHTML = '';
+    _searchResults.replaceChildren();
   }
   _settingsDirty = false;
   _settingsThemeOnOpen = localStorage.getItem('hermes-theme') || 'dark';
@@ -298,7 +298,7 @@ function _beginSettingsPanelSession() {
         const r = $('settingsSearchResults');
         if (r) {
           r.style.display = 'none';
-          r.innerHTML = '';
+          r.replaceChildren();
         }
       }
     });
@@ -1037,11 +1037,11 @@ async function loadCronGatewayNotice() {
       box.innerHTML = html;
       box.style.display = '';
     } else {
-      box.innerHTML = '';
+      box.replaceChildren();
       box.style.display = 'none';
     }
   } catch (_) {
-    box.innerHTML = '';
+    box.replaceChildren();
     box.style.display = 'none';
   }
 }
@@ -1079,7 +1079,7 @@ function clearScriptsList(){
   // Used by the profile-switch path: drop the previous owner's rows without
   // issuing a fetch that would race the switch.
   const box=$('scriptsList');
-  if(box) box.innerHTML='';
+  if(box) box.replaceChildren();
   _scriptsOwnerProfile='';
   _scriptsLastDir=null;
 }
@@ -1327,7 +1327,7 @@ async function loadCrons(animate, options) {
     }
     // Capture after the await: the reader may have scrolled during the request.
     const listScrollTop = background ? box.scrollTop : 0;
-    box.innerHTML = '';
+    box.replaceChildren();
     // Partition active vs paused so paused jobs don't drown the list (#4026).
     // _cronList stays the single source of truth — only the render is split,
     // which keeps openCronDetail, _cronNewJobIds, and detail refresh untouched.
@@ -1742,7 +1742,7 @@ async function _loadRunContent(jobId, filename, runId){
     // preformatted text using DOM-created <pre><code> so all content
     // (including shapes starting with #, |, >, ``` and embedded fences)
     // renders verbatim without Markdown interpretation.
-    body.innerHTML = '';
+    body.replaceChildren();
     const pre = document.createElement('pre');
     pre.className = 'cron-run-pre';
     const code = document.createElement('code');
@@ -1764,7 +1764,7 @@ async function _loadRunContent(jobId, filename, runId){
       btn.onclick = () => {
         _cronExpansionSet(_cronRunExpandKey(jobId, filename), true);
         body.classList.add('expanded');
-        body.innerHTML = '';
+        body.replaceChildren();
         const pre = document.createElement('pre');
         pre.className = 'cron-run-pre';
         const code = document.createElement('code');
@@ -1821,7 +1821,7 @@ function _clearCronDetail(){
   const body = $('taskDetailBody');
   const empty = $('taskDetailEmpty');
   if (title) title.textContent = '';
-  if (body) { body.innerHTML = ''; body.style.display = 'none'; }
+  if (body) { body.replaceChildren(); body.style.display = 'none'; }
   if (empty) empty.style.display = '';
   _setCronHeaderButtons('empty');
 }
@@ -2131,7 +2131,7 @@ async function _populateCronDeliverOptions(selectedValue, isEdit) {
       return _populateCronDeliverOptions(selectedValue, isEdit);
     }
     var options = res && res.platforms ? res.platforms : [];
-    sel.innerHTML = '';
+    sel.replaceChildren();
     for (var i = 0; i < options.length; i++) {
       var p = options[i];
       var opt = document.createElement('option');
@@ -2225,7 +2225,7 @@ async function _populateCronFormModelSelect(selectedModel, selectedProvider, dis
 function _renderCronSkillTags(){
   const wrap=$('cronFormSkillTags');
   if(!wrap)return;
-  wrap.innerHTML='';
+  wrap.replaceChildren();
   for(const name of _cronSelectedSkills){
     const tag=document.createElement('span');
     tag.className='skill-tag';
@@ -2251,7 +2251,7 @@ function _bindCronSkillPicker(){
       (s.name.toLowerCase().includes(q)||(s.category||'').toLowerCase().includes(q))
     ).slice(0,8);
     if(!matches.length){dropdown.style.display='none';return;}
-    dropdown.innerHTML='';
+    dropdown.replaceChildren();
     for(const s of matches){
       const opt=document.createElement('div');
       opt.className='skill-opt';
@@ -3492,7 +3492,7 @@ function closeKanbanTaskDetail(){
   const preview = $('kanbanTaskPreview');
   if (preview) {
     preview.style.display = 'none';
-    preview.innerHTML = '';
+    preview.replaceChildren();
   }
   const board = $('kanbanBoard');
   if (board) board.querySelectorAll('.kanban-card').forEach(card => card.classList.remove('selected'));
@@ -4014,6 +4014,7 @@ function _kanbanTaskModalKey(ev){
     return;
   }
   if (ev.key === 'Enter' && !ev.shiftKey) {
+    if(window._isImeEnter&&window._isImeEnter(ev))return;
     // Enter submits except when the focus is in the description textarea
     // (where Enter should insert a newline).
     const target = ev.target;
@@ -5538,7 +5539,7 @@ function renderSkills(skills) {
   // toggles carry that owner, so a click on rows still shown while the cached
   // list is cleared (profile switch, reload after a refusal) can't send none.
   const owner = skills ? skills.profile : undefined;
-  box.innerHTML = '';
+  box.replaceChildren();
   if (!filtered.length) { box.innerHTML = `<div style="padding:12px;color:var(--muted);font-size:12px">${esc(t('skills_no_match'))}</div>`; return; }
   for (const [cat, items] of Object.entries(cats).sort()) {
     const collapsed = _collapsedCats.has(cat);
@@ -5832,7 +5833,7 @@ function cancelSkillForm() {
   const body = $('skillDetailBody');
   const empty = $('skillDetailEmpty');
   const title = $('skillDetailTitle');
-  if (body) { body.innerHTML = ''; body.style.display = 'none'; }
+  if (body) { body.replaceChildren(); body.style.display = 'none'; }
   if (empty) empty.style.display = '';
   if (title) title.textContent = '';
   _setSkillHeaderButtons('empty');
@@ -5900,7 +5901,7 @@ async function deleteCurrentSkill() {
     const body = $('skillDetailBody');
     const empty = $('skillDetailEmpty');
     const title = $('skillDetailTitle');
-    if (body) { body.innerHTML = ''; body.style.display = 'none'; }
+    if (body) { body.replaceChildren(); body.style.display = 'none'; }
     if (empty) empty.style.display = '';
     if (title) title.textContent = '';
     _setSkillHeaderButtons('empty');
@@ -6241,7 +6242,7 @@ let _wsSuggestIndex = -1;
 function closeWorkspacePathSuggestions(){
   const box=$('workspaceFormPathSuggestions');
   if(box){
-    box.innerHTML='';
+    box.replaceChildren();
     box.style.display='none';
   }
   _wsSuggestIndex=-1;
@@ -6272,7 +6273,7 @@ function _highlightWorkspaceSuggestion(idx){
 function _renderWorkspacePathSuggestions(paths){
   const box=$('workspaceFormPathSuggestions');
   if(!box)return;
-  box.innerHTML='';
+  box.replaceChildren();
   if(!paths || !paths.length){
     box.style.display='none';
     _wsSuggestIndex=-1;
@@ -6470,7 +6471,7 @@ function _positionProfileDropdown(){
 
 function renderWorkspaceDropdownInto(dd, workspaces, currentWs){
   if(!dd)return;
-  dd.innerHTML='';
+  dd.replaceChildren();
 
   // ── Search row ──────────────────────────────────────────────────────────
   const searchRow=document.createElement('div');
@@ -6510,7 +6511,7 @@ function renderWorkspaceDropdownInto(dd, workspaces, currentWs){
   }
 
   function renderList(){
-    listContainer.innerHTML='';
+    listContainer.replaceChildren();
     for(const w of sorted){
       const opt=document.createElement('div');
       opt.className='ws-opt'+(w.path===currentWs?' active':'');
@@ -6650,7 +6651,7 @@ async function loadWorkspacesPanel(){
 
 function renderWorkspacesPanel(workspaces){
   const panel=$('workspacesPanel');
-  panel.innerHTML='';
+  panel.replaceChildren();
   const activePath = S.session ? S.session.workspace : '';
   for(let i=0;i<workspaces.length;i++){
     const w=workspaces[i];
@@ -6813,7 +6814,7 @@ function _clearWorkspaceDetail(){
   const body = $('workspaceDetailBody');
   const empty = $('workspaceDetailEmpty');
   if (title) title.textContent = '';
-  if (body) { body.innerHTML = ''; body.style.display = 'none'; }
+  if (body) { body.replaceChildren(); body.style.display = 'none'; }
   if (empty) empty.style.display = '';
   _setWorkspaceHeaderButtons('empty');
 }
@@ -7296,7 +7297,7 @@ function _resetProfileScopedPanelState(){
   // typeof-tolerant like the counter ops in switchToProfile: frontend test
   // harnesses eval this helper in isolation, without ui.js's $().
   const cronListBox = typeof $ === 'function' ? $('cronList') : null;
-  if (cronListBox) cronListBox.innerHTML = '';
+  if (cronListBox) cronListBox.replaceChildren();
   // The cron form's skill autocomplete cache is per profile too; the next
   // Duplicate/Edit form open refetches /api/skills for this profile.
   _cronSkillsCache = null;
@@ -7406,7 +7407,7 @@ async function loadProfilesPanel() {
     const data = await api('/api/profiles');
     _profilesCache = data;
     _profileDropdownWriteStoredCache(data);
-    panel.innerHTML = '';
+    panel.replaceChildren();
 
     // Hide "New profile" button in single profile mode
     const newProfileBtn = document.querySelector('[onclick="openProfileCreate()"]');
@@ -7587,7 +7588,7 @@ function _clearProfileDetail(){
   const body = $('profileDetailBody');
   const empty = $('profileDetailEmpty');
   if (title) title.textContent = '';
-  if (body) { body.innerHTML = ''; body.style.display = 'none'; }
+  if (body) { body.replaceChildren(); body.style.display = 'none'; }
   if (empty) empty.style.display = '';
   _setProfileHeaderButtons('empty');
 }
@@ -7615,7 +7616,7 @@ function renderProfileDropdown(data) {
   data = data || {};
   const dd = $('profileDropdown');
   if (!dd) return;
-  dd.innerHTML = '';
+  dd.replaceChildren();
   const allProfiles = (Array.isArray(data.profiles) ? data.profiles : []).filter(p => p && typeof p.name === 'string');
   const active = (S.activeProfile && allProfiles.some(p => p.name === S.activeProfile))
     ? S.activeProfile
@@ -8332,7 +8333,7 @@ async function loadMemory(force) {
       await loadNotesSources(!!force);
     }
     if (panel) {
-      panel.innerHTML = '';
+      panel.replaceChildren();
       for (const s of MEMORY_SECTIONS) {
         if (s.key === 'external_notes' && !_memoryData.external_notes_enabled) continue;
         const el = document.createElement('button');
@@ -8588,7 +8589,7 @@ function _renderTabVisibilityChips(){
   if(!container)return;
   var hidden=_getHiddenTabs();
   var panels=_orderedSidebarPanels();
-  container.innerHTML='';
+  container.replaceChildren();
   panels.forEach(function(panel){
     var tab=document.querySelector('.rail .rail-btn.nav-tab[data-panel="'+panel+'"]')
       ||document.querySelector('.sidebar-nav .nav-tab[data-panel="'+panel+'"]');
@@ -8862,7 +8863,7 @@ function _renderComposerControlChips(){
   if(!container) return;
   const defs=Array.isArray(window._COMPOSER_CONTROL_TOGGLE_DEFS)?window._COMPOSER_CONTROL_TOGGLE_DEFS:[];
   const state=window._composerControlVisibility||{};
-  container.innerHTML='';
+  container.replaceChildren();
   _orderedComposerControlDefsForSettings(defs).forEach(function(def){
     const chip=document.createElement('button');
     chip.type='button';
@@ -8883,7 +8884,7 @@ function _renderComposerSituationalControlChips(){
   if(!container) return;
   const defs=Array.isArray(window._COMPOSER_SITUATIONAL_CONTROL_TOGGLE_DEFS)?window._COMPOSER_SITUATIONAL_CONTROL_TOGGLE_DEFS:[];
   const state=window._composerControlVisibility||{};
-  container.innerHTML='';
+  container.replaceChildren();
   _orderedComposerControlDefsForSettings(defs).forEach(function(def){
     const chip=document.createElement('button');
     chip.type='button';
@@ -9137,7 +9138,7 @@ async function filterSettings(query) {
   const resultsEl = $('settingsSearchResults');
   if (!resultsEl) return;
   const q = (query || '').trim().toLowerCase();
-  if (!q) { ++_settingsSearchSeq; resultsEl.style.display = 'none'; resultsEl.innerHTML = ''; return; }
+  if (!q) { ++_settingsSearchSeq; resultsEl.style.display = 'none'; resultsEl.replaceChildren(); return; }
   const seq = ++_settingsSearchSeq;
   const buildPromise = _buildSettingsIndex();
   const renderResults = (dynamicPanesLoading = false) => {
@@ -9158,7 +9159,7 @@ async function filterSettings(query) {
     if (!matches.length) {
       if (dynamicPanesLoading) {
         resultsEl.style.display = 'none';
-        resultsEl.innerHTML = '';
+        resultsEl.replaceChildren();
         return;
       }
       resultsEl.innerHTML = `<div class="settings-search-empty">${esc(t('settings_search_no_results') || 'No settings found.')}</div>`;
@@ -9195,7 +9196,7 @@ async function filterSettings(query) {
     const focusedIdentity = activeResult && resultsEl.contains(activeResult)
       ? activeResult.dataset.settingsSearchIdentity
       : null;
-    resultsEl.innerHTML = '';
+    resultsEl.replaceChildren();
     let focusTarget = null;
     for (const [matchIndex, { entry: m }] of visibleMatches.entries()) {
       const identity = nextIdentities[matchIndex];
@@ -9210,7 +9211,7 @@ async function filterSettings(query) {
         ++_settingsSearchSeq;
         _navigateToSettingsField(m);
         resultsEl.style.display = 'none';
-        resultsEl.innerHTML = '';
+        resultsEl.replaceChildren();
         const input = $('settingsSearch');
         if (input) input.value = '';
       });
@@ -10488,7 +10489,7 @@ async function loadSettingsPanel(){
     // Populate model dropdown from /api/models + live model fetch (#872)
     const modelSel=$('settingsModel');
     if(modelSel){
-      modelSel.innerHTML='';
+      modelSel.replaceChildren();
       let models=null;
       try{
         models=await api('/api/models');
@@ -10543,7 +10544,7 @@ async function loadSettingsPanel(){
     // Language preference — populate from LOCALES bundle
     const langSel=$('settingsLanguage');
     if(langSel){
-      langSel.innerHTML='';
+      langSel.replaceChildren();
       if(typeof LOCALES!=='undefined'){
         for(const [code,bundle] of Object.entries(LOCALES)){
           const opt=document.createElement('option');
@@ -11451,7 +11452,7 @@ function _setExtensionSidecarRuntime(index,runtime){
   const details=_extensionRuntimeDetails(runtime);
   if(!details){
     el.hidden=true;
-    el.innerHTML='';
+    el.replaceChildren();
     return;
   }
   el.hidden=false;
@@ -12167,7 +12168,7 @@ async function loadPluginsPanel(){
     // Hide the Plugins tab when no plugins are installed (#3457)
     const tabBtn=document.querySelector('[data-settings-section="plugins"]');
     if(tabBtn) tabBtn.style.display=(data&&data.empty)?'none':'';
-    list.innerHTML='';
+    list.replaceChildren();
     if(plugins.length===0){
       list.style.display='none';
       if(empty) empty.style.display='';
@@ -12309,7 +12310,7 @@ async function _loadPluginPage(path, label) {
   const titleEl = $('pluginPageTitle');
   if (!container) return;
   if (titleEl) titleEl.textContent = label || path;
-  container.innerHTML = '';
+  container.replaceChildren();
 
   // Use an iframe for full isolation (styles, scripts, modals stay sandboxed).
   // Security note: plugins are locally-installed (~/.hermes/plugins/), similar
@@ -12346,7 +12347,7 @@ async function loadProvidersPanel(){
     const data=await api('/api/providers');
     const quota=await _fetchProviderQuotaStatus(false).catch(e=>({ok:false,status:'unavailable',quota:null,message:e.message||t('provider_quota_unavailable'),client_fetched_at:new Date().toISOString()}));
     const providers=(data.providers||[]).filter(p=>p.configurable||p.is_oauth||p.is_custom||p.is_plugin_provider||p.is_self_hosted);
-    list.innerHTML='';
+    list.replaceChildren();
     _providerCardEls.clear();
     const quotaCard=_buildProviderQuotaCard(quota);
     if(quotaCard){
@@ -12914,7 +12915,7 @@ function _buildProviderCard(p){
     modelDatalist.id=modelListId;
     modelInput.setAttribute('list',modelListId);
     const setModelChoices=(models)=>{
-      modelDatalist.innerHTML='';
+      modelDatalist.replaceChildren();
       const choices=Array.isArray(models)?models:[];
       for(const model of choices){
         const modelId=model&&model.id?model.id:model;
@@ -13736,7 +13737,7 @@ function _normalizeAuxiliaryTasks(rawTasks){
 }
 
 function _buildAuxProviderOptions(sel,providers,currentProvider){
- sel.innerHTML='';
+ sel.replaceChildren();
  // "auto" = use main model
  const autoOpt=document.createElement('option');
  autoOpt.value='auto';autoOpt.textContent='auto ('+t('settings_aux_provider_auto')+')';
@@ -13762,7 +13763,7 @@ function _buildAuxProviderOptions(sel,providers,currentProvider){
 }
 
 function _buildAuxModelOptions(sel,provider,providers,currentModel){
- sel.innerHTML='';
+ sel.replaceChildren();
  const emptyOpt=document.createElement('option');
  emptyOpt.value='';emptyOpt.textContent=t('settings_aux_model_auto')||'auto (use provider default)';
  sel.appendChild(emptyOpt);
@@ -14069,7 +14070,7 @@ async function _loadAuxiliaryModels(){
   for(const task of _auxTasks) taskMap[task.task]=task;
   _auxOriginalConfig=JSON.parse(JSON.stringify(taskMap));
 
-  container.innerHTML='';
+  container.replaceChildren();
   let needsCanonicalSave=false;
   for(const task of _auxTasks){
    const cfg=taskMap[task.task]||{provider:'auto',model:''};
@@ -14796,7 +14797,7 @@ function _renderMcpToolPager(filteredCount, page, pages){
   const pager=$('mcpToolPager');
   if(!pager) return;
   if(pages<=1){
-    pager.innerHTML='';
+    pager.replaceChildren();
     return;
   }
   pager.innerHTML=`<button type="button" class="mcp-tool-page-btn" onclick="setMcpToolsPage(${page-1})" ${page<=1?'disabled':''} aria-label="${esc(t('mcp_tools_previous_page_aria'))}">${esc(t('mcp_tools_previous_page'))}</button>
@@ -14863,7 +14864,7 @@ function loadMcpTools(){
   const pager=$('mcpToolPager');
   if(!list) return;
   if(toolbar) toolbar.textContent='';
-  if(pager) pager.innerHTML='';
+  if(pager) pager.replaceChildren();
   list.innerHTML=`<div style="color:var(--muted);font-size:12px;padding:6px 0">${esc(t('loading'))}</div>`;
   api('/api/mcp/tools').then(r=>{
     _mcpToolsCache=(r&&Array.isArray(r.tools))?r.tools:[];

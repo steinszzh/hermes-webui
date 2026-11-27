@@ -1020,7 +1020,7 @@ function showWorkspaceTreeSkeleton(){
     wrap.appendChild(row);
   }
   if(typeof a11yTreeReset==='function') a11yTreeReset(tree, {focusTo: $('workspaceFilesTab')});
-  tree.innerHTML = '';
+  tree.replaceChildren();
   tree.appendChild(wrap);
   tree.style.display = '';
 }
@@ -1034,7 +1034,7 @@ function showWorkspaceTreeSkeleton(){
 function clearWorkspaceTreeSkeleton(){
   const tree = $('fileTree');
   if(!tree) return;
-  if(tree.querySelector('.skeleton-tree')) tree.innerHTML = '';
+  if(tree.querySelector('.skeleton-tree')) tree.replaceChildren();
 }
 
 async function loadDir(path, opts={}){
@@ -1726,7 +1726,7 @@ function renderFileBreadcrumb(filePath) {
   const upBtn = $('btnUpDir');
   if (upBtn) upBtn.style.display = '';
 
-  bar.innerHTML = '';
+  bar.replaceChildren();
   // Root
   const root = document.createElement('span');
   root.className = 'breadcrumb-seg breadcrumb-link';

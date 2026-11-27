@@ -169,6 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (input) {
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') {
+        if(window._isImeEnter&&window._isImeEnter(e))return;
         e.preventDefault();
         doLogin(e);
       }

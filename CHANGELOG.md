@@ -53,6 +53,8 @@
 
 ### Fixed
 
+- **Enter-to-submit handlers now ignore Enter presses that confirm a CJK IME composition.** The login form, chat-rename input, project/session rename inputs, and the kanban task modal now route their Enter keydown through the existing `window._isImeEnter` guard, so picking a pinyin/Wubi candidate with Enter no longer prematurely submits or commits.
+
 - **A flaky provider-probe test now passes reliably under load (#9360).** `tests/test_issue7481_probe_dedup.py` ran the bounded model-list rebuild on the real clock with real probe threads. On a busy test host, a late probe thread could run out its time slice and the endpoint was probed twice. The module now uses the fake clock and inline probes that the sibling fairness test already uses. The assertions are unchanged. This is a test-only change.
 
 - **The server now caps glibc malloc arenas at startup (#9359, part of #9052).** On Linux with glibc, a long-running threaded WebUI server could build up many per-thread malloc arenas that never shrink. The server now applies a cap of 2 arenas with `mallopt` before the Agent or any `api` module loads. It does not export `MALLOC_ARENA_MAX`, so programs the server launches keep glibc's default. A `MALLOC_ARENA_MAX` or `GLIBC_TUNABLES` set in the launch environment still takes precedence. The new `HERMES_WEBUI_MALLOC_ARENA_MAX` setting changes the cap; `0`, `off` or `false` turn it off. On musl, macOS and Windows it does nothing. In a 48-thread load test, arena heaps dropped from 52 to 1 at the same throughput. Native code that allocates from many threads at once can be slower with two arenas; raise the cap or turn it off for that workload. The new module ships in the wheel and the Nix package.
@@ -331,6 +333,8 @@
 - **Documented the gateway approval-runs API opt-in.** `docs/advanced-chat-setup.md` and `docs/docker.md` now explain how to enable and use the gateway approval-runs API. Thanks @rodboev. (#5549, #5269)
 
 ### Changed
+
+- **Standalone `el.innerHTML = ''` clears were replaced with `el.replaceChildren()` (74 sites).** An empty-string innerHTML assignment still spins up the HTML parser and throws under Trusted Types CSP; `replaceChildren()` is semantically identical for clearing, avoids both costs, and matches current web-platform guidance.
 
 - **The busy-time send behavior is now called "Default message mode," and new installs default to Steer.** The Settings → Preferences control formerly labeled "Busy input mode" is renamed to "Default message mode," and a fresh install now defaults to **Steer** (inject a mid-turn correction without interrupting) instead of Queue. Your existing choice is preserved — if you ever saved settings, your current mode (Queue/Interrupt/Steer) is migrated as-is and unchanged; only never-configured installs pick up the new Steer default. The saved preference still survives a reload or a brief server outage (the localStorage mirror from the previous release is intact). Thanks @rodboev. (#5162, #5145)
 
